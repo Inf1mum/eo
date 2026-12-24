@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# `app` hands `gap` a number for `a` three times, but a number for `b` once,
+# a string once and a `dot` the third time, so the engine names three objects
+# for `b`. Since `dot` decorates nothing, they have no least object, and the
+# two carriers among them are bound by one copy each. `gap` only hands `b` to
+# `plus`, and handing an object to a void touches nothing, so the tables say
+# the least of `b` is the empty formation. The planting used to leave the
+# whole formation out of the build, because there was nothing sound to put
+# in `b`, and a hole in it would make the calculus cut the branch that
+# reaches the bottom there, the way `bytes.as-i64` once lost its
+# `cant-convert`. Now the planting mocks `b` with an empty formation
+# (#10245) and gives the formation its entry: the owner never dataizes the
+# mock, and an empty formation has no delta, so if the lowered code ever
+# dataizes it, Java fails loudly instead of silently cutting a branch.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus b > @
+  dot.eo: |
+    [] > dot
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 "four" > second
+      gap 5 dot > third
+xmir:
+  - "//o[@name='e1']/o[@as='v🌵a' and @base='Φ.number']\
+    /o[@as='φ' and @base='Φ.bytes']/o[@as='φ']/o[@name='λ' and text()='𝜎1']"
+  - "//o[@name='e1']/o[@as='v🌵b'][not(@base)][not(o)]"
+voids:
+  - "𝜎1\t1\tv🌵a\tnumber"

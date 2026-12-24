@@ -7,16 +7,19 @@
   <!--
   Here we plan what is planted in every void of a formation before its
   body runs: a symbol in the carrier the void holds, a tuple as its three
-  voids, a formation of the build with its own voids planted in turn, or a
-  callable the body applies at one site alone. A void that cannot be
-  planted so gets no plan, and an unsupported void the entry cannot reach
-  gets an opaque symbol instead. A stylesheet that includes this one says
-  what a void holds through "eo:holds" and "eo:carrier".
+  voids, a formation of the build with its own voids planted in turn, a
+  callable the body applies at one site alone, or the empty formation
+  that mocks a void whose tables say no object bound there has a least
+  and its owner never touches it. A void that cannot be planted so gets
+  no plan, and an unsupported void the entry cannot reach gets an opaque
+  symbol instead. A stylesheet that includes this one says what a void
+  holds through "eo:holds" and "eo:carrier".
   -->
   <!--
-  Whether a void holds a carrier or a formation whose voids can all be
-  planted. An inferred type can refer to itself, so one chain of inputs
-  must not visit the same formation twice.
+  Whether a void holds a carrier, the empty formation a mock stands for,
+  or a formation whose voids can all be planted. An inferred type can
+  refer to itself, so one chain of inputs must not visit the same
+  formation twice.
   -->
   <xsl:function name="eo:plantable" as="xs:boolean">
     <xsl:param name="holds" as="xs:string"/>
@@ -29,7 +32,7 @@
     <xsl:param name="seen" as="element(o)*"/>
     <xsl:variable name="carrier" select="eo:carrier($holds)"/>
     <xsl:variable name="formation" select="eo:held($holds, $path) except $seen"/>
-    <xsl:sequence select="if ($carrier = 'tuple') then exists(eo:tuple()) else $carrier != '' or exists($formation) and (every $void in eo:voids($formation) satisfies eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
+    <xsl:sequence select="if ($holds = '[]') then true() else if ($carrier = 'tuple') then exists(eo:tuple()) else $carrier != '' or exists($formation) and (every $void in eo:voids($formation) satisfies eo:plantable(eo:holds($holds, string($void/@name)), $path || '.' || $void/@name, ($seen, $formation)))"/>
   </xsl:function>
   <!-- The tuple interface exposes each stored field through one direct alias. -->
   <xsl:function name="eo:tuple" as="element(field)*" cache="yes">
@@ -175,8 +178,10 @@
   build is planted as that formation, the way its own entry would be:
   a dispatch off what is planted in its "ρ", when it declares one, with
   what is planted in its other voids, which are reached through this "ρ".
-  An unsupported void the entry cannot reach is filled with an opaque
-  symbol the renderer checks for accidental use.
+  The empty formation of a void the owner never touches and no object
+  bound there has a least is planted as a mock, which the lowered code
+  must never dataize. An unsupported void the entry cannot reach is
+  filled with an opaque symbol the renderer checks for accidental use.
   -->
   <xsl:function name="eo:plant" as="element()?">
     <xsl:param name="holds" as="xs:string"/>
@@ -248,6 +253,9 @@
             </xsl:for-each>
           </plant>
         </xsl:if>
+      </xsl:when>
+      <xsl:when test="$holds = '[]'">
+        <plant carrier="mock"/>
       </xsl:when>
       <xsl:when test="$carrier = ('number', 'string', 'bytes', 'bool')">
         <plant carrier="{$carrier}">

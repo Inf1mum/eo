@@ -209,16 +209,19 @@
   What the named void of the formation with this locator holds, declared,
   the formation a declared "ρ" is written in, the one object the answers
   name, the least object of the void when it is "bytes", "string", "number"
-  or "tuple", since every object bound there can be seen as that object, or
-  the carrier the most copies bind there, with the trailing "?" of a maybe-⊥
-  annotation dropped, or an empty string where the tables say nothing.
+  or "tuple", since every object bound there can be seen as that object, the
+  empty formation "[]", when the tables say the void has no least among the
+  objects bound there and its owner never touches it, since every object can
+  be seen as that formation, or the carrier the most copies bind there, with
+  the trailing "?" of a maybe-⊥ annotation dropped, or an empty string where
+  the tables say nothing.
   -->
   <xsl:function name="eo:holds" as="xs:string">
     <xsl:param name="loc" as="xs:string"/>
     <xsl:param name="name" as="xs:string"/>
     <xsl:variable name="void" as="element(attr)?" select="key('eo:type', $loc, $eo:facts)[1]/attr[@name = $name][@void = 'true'][1]"/>
     <xsl:variable name="row" as="element()*" select="key('eo:row', concat($loc, '.', $name), $eo:answers)"/>
-    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number', 'Φ.tuple')], eo:most($row)))[1]), '\?$', '')"/>
+    <xsl:sequence select="replace(string(($void/@holds, if ($name = 'ρ') then $void/@rho else (eo:one(eo:labels($row)), $row/least/@loc[. = ('Φ.bytes', 'Φ.string', 'Φ.number', 'Φ.tuple', '[]')], eo:most($row)))[1]), '\?$', '')"/>
   </xsl:function>
   <!--
   The object of the carrier the most copies bind at the place of this row,
@@ -560,6 +563,14 @@
     </xsl:apply-templates>
   </xsl:template>
   <!-- A formation is applied to what is planted in its voids, as an entry is. -->
+  <xsl:template match="plant[@carrier = 'mock']" mode="eo:xmir">
+    <xsl:param name="as" as="xs:string" select="''"/>
+    <o>
+      <xsl:if test="$as != ''">
+        <xsl:attribute name="as" select="$as"/>
+      </xsl:if>
+    </o>
+  </xsl:template>
   <xsl:template match="plant[@carrier = ('formation', 'tuple')]" mode="eo:xmir">
     <xsl:param name="as" as="xs:string" select="''"/>
     <xsl:variable name="path" select="if (@loc) then eo:walk(eo:held(string(@loc), string(@input), exists(@partial))) else string(@base)"/>

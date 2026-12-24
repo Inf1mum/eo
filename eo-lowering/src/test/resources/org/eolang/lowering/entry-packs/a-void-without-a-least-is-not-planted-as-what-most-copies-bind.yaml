@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2016-2026 Objectionary.com
+# SPDX-License-Identifier: MIT
+---
+# `app` hands `gap` a number for `b` twice and a `dot` once, so the engine
+# names two objects for `b`, and since `dot` decorates nothing, they have no
+# least object, while `gap` only hands `b` over, so the tables say the least
+# of `b` is the empty formation. The planting therefore mocks `b` with an
+# empty formation, and not with the number most copies bind there: a `dot`
+# may come instead just as well, and a mock of it never dataizes.
+eo:
+  gap.eo: |
+    [a b] > gap
+      a.plus b > @
+  dot.eo: |
+    [] > dot
+  app.eo: |
+    [] > app
+      gap 1 2 > first
+      gap 3 4 > second
+      gap 5 dot > third
+xmir:
+  - "//o[@name='e1']/o[@as='v🌵a' and @base='Φ.number']\
+    /o[@as='φ' and @base='Φ.bytes']/o[@as='φ']/o[@name='λ' and text()='𝜎1']"
+  - "//o[@name='e1']/o[@as='v🌵b'][not(@base)][not(o)]"
+voids:
+  - "𝜎1\t1\tv🌵a\tnumber"
